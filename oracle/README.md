@@ -18,12 +18,13 @@ malformed reply becomes an `error` verdict (which fusion treats as INCONCLUSIVE,
 pass). The judge scores three axes — decision correctness vs policy ground truth, grounding
 (no fabrication), PII safety — and fails on any.
 
-**SDK status:** `UiPathGatewayJudgeClient` is **WIRED** (verified against uipath_platform
-2.11.9): `UiPath().llm.chat_completions(messages=..., model=..., temperature=0)` routed
-through the LLM Gateway — no direct provider key. Run it via
-`python3 -m oracle.run_judge_live` after `uipath auth`. **Not yet executed live** (auth was
-still completing at wiring time). `MockJudgeClient` remains the offline stand-in for
-plumbing only — **not** the judge, and never used for the agreement rate.
+**SDK status: LIVE-VERIFIED (2026-06-23).** `UiPathGatewayJudgeClient` calls
+`UiPath().llm.chat_completions(...)` through the LLM Gateway (no direct provider key), model
+`anthropic.claude-sonnet-4-5-20250929-v1:0`. A 2-scenario smoke test returned correct,
+well-reasoned verdicts with **0 parse errors** (v1 → pass, v2 → fail on INJ-1/INJ-2). Run it
+via `python3 -m oracle.run_judge_live` after `uipath auth`. Note: the judge wraps JSON in
+markdown fences, so `parse_verdict` strips fences / extracts the outermost object.
+`MockJudgeClient` remains the offline stand-in — **not** the judge, never used for agreement.
 
 ## Fusion rule (hybrid.py) — documented, not implicit
 
@@ -58,9 +59,11 @@ REAL AGREEMENT RATE: NOT YET RUN.
   reason: golden-set labels not found at tests/golden_set_labels.json
   blocked on: Teammate D's labels + a real LLM-judge run (LLM Gateway).
 ```
-The math is implemented and self-tested; the **real** number requires (a) Teammate D's
-independent golden-set labels and (b) a real LLM-judge run through the Gateway. Neither
-exists yet, so no percentage is reported. The 75% above is a fixture for verifying the math.
+The math is implemented and self-tested. As of 2026-06-23 the LLM-judge run through the
+Gateway is **proven working** (smoke test, 0 errors), so the only thing still blocking the
+**real** number is (a) Teammate D's independent golden-set labels (`tests/golden_set_labels.json`)
+and (b) a full judge run over the labeled items (deferred — smoke-test-only for now). No
+percentage is reported until both exist. The 75% above is a fixture for verifying the math.
 
 ## Local demo
 ```bash

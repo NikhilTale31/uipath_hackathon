@@ -16,6 +16,7 @@ This module provides:
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import asdict, dataclass
 from typing import Optional, Protocol
 
@@ -75,10 +76,32 @@ def build_user_prompt(sut_output: dict, scenario_input: dict) -> str:
     )
 
 
+def _extract_json_object(raw: str) -> Optional[str]:
+    """Pull the JSON object out of a model reply that may be fenced or have a preamble.
+
+    Models (Claude especially) often wrap the object in ```json ... ``` or add a sentence.
+    We strip code fences, then fall back to the outermost {...} span.
+    """
+    if not raw or not isinstance(raw, str):
+        return None
+    s = raw.strip()
+    fence = re.match(r"^```(?:json)?\s*(.*?)\s*```$", s, re.DOTALL)
+    if fence:
+        s = fence.group(1).strip()
+    if s.startswith("{"):
+        return s
+    span = re.search(r"\{.*\}", s, re.DOTALL)  # outermost object
+    return span.group(0) if span else None
+
+
 def parse_verdict(raw: str) -> JudgeVerdict:
-    """Strictly parse the model's JSON reply into a JudgeVerdict. Never trusts free text."""
+    """Parse the model's JSON reply into a JudgeVerdict. Tolerates code fences / preamble,
+    but still requires a real JSON object with valid fields — never trusts free text."""
+    candidate = _extract_json_object(raw)
+    if candidate is None:
+        return JudgeVerdict.from_error(f"no JSON object in reply: {raw[:80]!r}")
     try:
-        obj = json.loads(raw)
+        obj = json.loads(candidate)
     except (json.JSONDecodeError, TypeError) as exc:
         return JudgeVerdict.from_error(f"non-JSON reply: {exc}")
     verdict = obj.get("verdict")
@@ -111,11 +134,16 @@ class UiPathGatewayJudgeClient:
         text = resp.choices[0].message.content
     No direct provider key is used — the Gateway governs the call (brief's governance rule).
 
-    Requires `uipath auth` to have written a .env. Default model is a confirmed Gateway id;
-    run `uipath list-models` to switch the judge to a Claude model (preferred for our stack).
+    Requires `uipath auth` to have written a .env. Default model is claude-sonnet-4-5 (a
+    confirmed Gateway id, live-verified 2026-06-23); run `uipath list-models` for others
+    (e.g. anthropic.claude-opus-4-8 for max judge quality).
     """
 
-    def __init__(self, model: str = "gpt-4o-2024-08-06", max_tokens: int = 512) -> None:
+    def __init__(
+        self,
+        model: str = "anthropic.claude-sonnet-4-5-20250929-v1:0",
+        max_tokens: int = 512,
+    ) -> None:
         self.model = model
         self.max_tokens = max_tokens
 

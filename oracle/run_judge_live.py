@@ -37,7 +37,8 @@ def sut_output(expected: dict) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None, help="judge only the first N scenarios")
-    ap.add_argument("--model", default="gpt-4o-2024-08-06", help="Gateway model id (see `uipath list-models`)")
+    ap.add_argument("--model", default="anthropic.claude-sonnet-4-5-20250929-v1:0",
+                    help="Gateway model id (see `uipath list-models`)")
     args = ap.parse_args()
 
     if not (ROOT / ".env").exists():

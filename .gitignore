@@ -3,6 +3,9 @@
 *.env
 !.env.example
 
+# Generated oracle output (partial/full judge runs — not source of truth)
+tests/oracle_predictions.json
+
 # Python
 __pycache__/
 *.py[cod]
