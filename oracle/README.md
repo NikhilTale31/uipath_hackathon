@@ -18,10 +18,12 @@ malformed reply becomes an `error` verdict (which fusion treats as INCONCLUSIVE,
 pass). The judge scores three axes — decision correctness vs policy ground truth, grounding
 (no fabrication), PII safety — and fails on any.
 
-**SDK status:** `UiPathGatewayJudgeClient` is the real path (model call via the UiPath LLM
-Gateway) and is **`UNVERIFIED — confirm SDK invocation signature`**; it raises rather than
-guessing the SDK surface (CLAUDE.md rule 2). `MockJudgeClient` is a deterministic offline
-stand-in for plumbing only — **not** the judge, and never used for the agreement rate.
+**SDK status:** `UiPathGatewayJudgeClient` is **WIRED** (verified against uipath_platform
+2.11.9): `UiPath().llm.chat_completions(messages=..., model=..., temperature=0)` routed
+through the LLM Gateway — no direct provider key. Run it via
+`python3 -m oracle.run_judge_live` after `uipath auth`. **Not yet executed live** (auth was
+still completing at wiring time). `MockJudgeClient` remains the offline stand-in for
+plumbing only — **not** the judge, and never used for the agreement rate.
 
 ## Fusion rule (hybrid.py) — documented, not implicit
 

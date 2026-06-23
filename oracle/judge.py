@@ -101,21 +101,42 @@ class JudgeClient(Protocol):
 
 
 class UiPathGatewayJudgeClient:
-    """Real judge client — routes through the UiPath LLM Gateway.
+    """Real judge client — routes every call through the UiPath LLM Gateway / Trust Layer.
 
-    UNVERIFIED — confirm SDK invocation signature for an LLM Gateway call with Expert A/B.
-    Deliberately raises rather than guessing the SDK surface (CLAUDE.md rule 2). The shipped
-    solution MUST use this path (governance), NOT a direct provider SDK.
+    Verified against the installed SDK (uipath_platform 2.11.9):
+        from uipath.platform import UiPath
+        resp = await UiPath().llm.chat_completions(
+            messages=[{"role": "system"|"user"|"assistant", "content": ...}],
+            model=..., temperature=..., max_tokens=...)
+        text = resp.choices[0].message.content
+    No direct provider key is used — the Gateway governs the call (brief's governance rule).
+
+    Requires `uipath auth` to have written a .env. Default model is a confirmed Gateway id;
+    run `uipath list-models` to switch the judge to a Claude model (preferred for our stack).
     """
 
-    def __init__(self, model: str = "UNVERIFIED-set-via-gateway") -> None:
+    def __init__(self, model: str = "gpt-4o-2024-08-06", max_tokens: int = 512) -> None:
         self.model = model
+        self.max_tokens = max_tokens
 
     def complete(self, system: str, user: str) -> str:
-        raise NotImplementedError(
-            "UNVERIFIED: wire to the UiPath LLM Gateway (Expert A/B). "
-            "Do not substitute a direct provider SDK in the shipped solution."
-        )
+        import asyncio
+
+        from uipath.platform import UiPath  # lazy: keep module importable offline
+
+        async def _run() -> str:
+            resp = await UiPath().llm.chat_completions(
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+                model=self.model,
+                temperature=0,
+                max_tokens=self.max_tokens,
+            )
+            return resp.choices[0].message.content or ""
+
+        return asyncio.run(_run())
 
 
 class MockJudgeClient:

@@ -36,10 +36,11 @@ plus the accounts and one-time setup. Tick each box as you go.
 ## C. One-time setup commands (after the installs above)
 
 Steps 1–3 are plain Python and are safe to run today.
-**Steps 4–5 are `UNVERIFIED — confirm with Expert A/B once Labs access lands`:** the
-`uipath` CLI verbs, their flags, and the files `uipath init` scaffolds are reproduced from
-prior notes, not yet validated against the installed CLI. Do **not** treat them as fact
-until confirmed (see `CLAUDE.md` rule 2).
+**CLI verbs CONFIRMED** against the installed CLI (uipath 2.11.9, `uipath --help`, 2026-06-23):
+`auth`, `init`, `run`, `pack`, `publish` all exist — plus `deploy` (pack+publish), `invoke`
+(run a published agent), `list-models`, and `eval`. Still **`UNVERIFIED — confirm by
+running`**: the exact files `uipath init` scaffolds and the Orchestrator/Maestro trigger
+flow (verbs exist; the end-to-end deploy has not been executed yet).
 
 ```bash
 # 1. Create + activate a virtual environment
@@ -52,20 +53,20 @@ pip install -r requirements.txt
 # 3. (Only if you enabled Presidio for PII) download a spaCy model
 # python -m spacy download en_core_web_sm     # lighter; or en_core_web_lg for accuracy
 
-# --- UNVERIFIED below — confirm with Expert A/B once Labs access lands ---------
-# 4. Authenticate the UiPath CLI to your cloud tenant (opens a browser)
+# 4. Authenticate the UiPath CLI to your cloud tenant (opens a browser) [verb CONFIRMED]
 uipath auth
 
-# 5. Scaffold → package → publish the coded agent to Automation Cloud
-uipath init                          # first time only: creates main.py, uipath.json, AGENTS.md
-uipath run                           # optional: test locally against cloud resources
-uipath pack                          # builds the .nupkg
-uipath publish                       # uploads it to Orchestrator's feed
+# 5. Scaffold → package → publish the coded agent to Automation Cloud  [verbs CONFIRMED]
+uipath init                          # scaffold (exact files it creates: UNVERIFIED until run)
+uipath run                           # execute the project
+uipath pack                          # build the package
+uipath publish                       # publish the package   (or: uipath deploy = pack+publish)
+uipath list-models                   # list LLM Gateway models available to your tenant
 ```
 
 After `uipath publish`, create a process from the package in Orchestrator and trigger it
 from your Maestro flow — it runs **on the cloud**, not on your laptop.
-*(Orchestrator/Maestro trigger steps also `UNVERIFIED` until confirmed on-platform.)*
+*(Orchestrator/Maestro trigger flow `UNVERIFIED` until executed end-to-end on-platform.)*
 
 ---
 
@@ -81,7 +82,7 @@ from your Maestro flow — it runs **on the cloud**, not on your laptop.
 - ☐ `python --version` → 3.10+
 - ☐ `git --version` works
 - ☐ `claude --version` works
-- ☐ `uipath --version` works (after `pip install -r requirements.txt`) *(UNVERIFIED — confirm CLI name/output with Expert A/B)*
-- ☐ `uipath auth` completes and writes a `.env` *(UNVERIFIED — confirm behavior once Labs access lands)*
+- ☑ `uipath` CLI present — `uipath --help` works (CONFIRMED, uipath 2.11.9 via `pip install uipath`)
+- ☐ `uipath auth` completes and writes a `.env` *(flow CONFIRMED; finish the browser login)*
 - ☐ UiPath Labs access email received, org URL + tenant noted
 - ☐ Devpost team registered on Track 3, GitHub repo created (MIT/Apache-2.0)
