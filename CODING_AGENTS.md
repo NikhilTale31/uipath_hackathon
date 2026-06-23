@@ -7,4 +7,5 @@ invent rows.
 
 | Date | Phase | Coding agent used | What it built | Author |
 |------|-------|-------------------|---------------|--------|
+| 2026-06-23 | 1 (Day 2) | Claude Code | SUT v1/v2 spec docs (`sut/`) + deterministic guardrail interface & reference impls (`guardrails/deterministic.py`) | You (AI/strategy lead) |
 <!-- Add rows as work happens. No fabricated rows. -->
