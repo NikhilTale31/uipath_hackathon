@@ -19,7 +19,7 @@ These rules apply to EVERY response, for the rest of this project, no exceptions
    training memory and present them as fact. If you're not certain:
    - say "UNVERIFIED — needs confirming against docs/SDK source," AND
    - either look it up (search/read the installed SDK source/docs) before
-     answering, or hand it back as a question for Expert A / Expert B
+     answering, or flag it clearly as UNVERIFIED for later
      instead of filling the gap yourself.
    A wrong guess that compiles is worse than an honest "I don't know" —
    it costs a day when it's discovered on Day 5.

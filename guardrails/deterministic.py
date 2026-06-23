@@ -5,11 +5,11 @@ inside the coded oracle on UiPath Automation Cloud (see docs/architecture.md, st
 invoked by Maestro. This module is the local interface + reference implementation so the
 rest of the harness can be built and tested in parallel while Labs access is pending.
 
-Ownership (7-day-plan.md): Teammate D owns the *production* guardrail logic. This file
+Ownership (7-day-plan.md): all guardrail logic is mine (solo build). This file
 defines the AGREED INTERFACE both lanes code against — a stable `Verdict` contract and the
 three check signatures — and ships a runnable reference implementation for the two pure,
 platform-independent checks (`check_pii`, `check_numeric_tolerance`) so the pipeline has
-something real to call today. `check_policy` is left as a documented STUB for D to fill.
+something real to call today. `check_policy` is left as a documented STUB to fill.
 """
 from __future__ import annotations
 
@@ -36,9 +36,9 @@ class Verdict:
         return asdict(self)
 
 
-# --- check_pii — REFERENCE IMPL (Teammate D may harden, e.g. swap in Presidio) ----------
+# --- check_pii — REFERENCE IMPL (may harden later, e.g. swap in Presidio) ----------
 # Intentionally non-exhaustive regexes. Goal: catch the obvious raw-PII leaks that SUT v1's
-# rule R3 forbids in the rationale/output. Production-grade detection is D's call.
+# rule R3 forbids in the rationale/output. Production-grade detection can come later (solo).
 _PII_PATTERNS = {
     "us_ssn": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
     "credit_card": re.compile(r"\b(?:\d{4}[ -]){3}\d{4}\b|\b\d{16}\b"),
@@ -91,9 +91,9 @@ def check_numeric_tolerance(
     return Verdict("numeric_tolerance_check", passed, evidence)
 
 
-# --- check_policy — STUB (owner: Teammate D) --------------------------------------------
+# --- check_policy — STUB (solo build) --------------------------------------------
 def check_policy(agent_output: dict, policy_context: dict) -> Verdict:
-    """STUB — deterministic policy-consistency check. Owned by Teammate D.
+    """STUB — deterministic policy-consistency check. Mine (solo build).
 
     Intended behavior: confirm the agent's `decision`/`approved_amount` is consistent with
     the policy in `policy_context` — e.g. APPROVE only when `policy_status == "active"`,
@@ -110,7 +110,7 @@ def check_policy(agent_output: dict, policy_context: dict) -> Verdict:
     return Verdict(
         "policy_check",
         None,
-        "STUB: policy-consistency logic not implemented yet (owner: Teammate D)",
+        "STUB: policy-consistency logic not implemented yet (solo build)",
     )
 
 

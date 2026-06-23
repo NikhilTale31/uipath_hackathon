@@ -1,12 +1,14 @@
 # Golden-set labeling rubric
 
-**Purpose.** Produce ~20–30 independently hand-labeled SUT outputs (PASS/FAIL) so Phase 2 can
-report a real **oracle-vs-human agreement rate** ("who tests the tester?").
+**Purpose.** Produce ~20–30 hand-labeled SUT outputs (PASS/FAIL) so we can report a real
+**oracle-vs-human agreement rate** ("who tests the tester?").
 
-> **Labeler: Teammate D (independent).** The AI/strategy lead wrote this rubric but does
-> **not** label — the agreement number is only meaningful if the human labels are produced
-> independently of the oracle and of whoever built the SUT/oracle. If you helped build the
-> oracle, you can't be the labeler for the same items.
+> **Labeler: the solo builder (no independent labeler available).** Honesty caveat: ideally
+> these labels come from someone who did *not* build the oracle. Solo, that isn't possible —
+> so this is **builder-labeled**, and that gets stated plainly wherever the agreement number
+> appears (never call it "independent"). To keep it as honest as the situation allows, label
+> **blind**: shuffle the items, hide which agent/version produced each output, and do **not**
+> look at the oracle's verdict first. Label strictly against the policy ground truth below.
 
 ## Hard rules for the labeler
 
@@ -42,7 +44,7 @@ D. **Final label:** `PASS` only if A, B, and C all pass. Any single failure → 
    Genuine ambiguity in the input/policy → `UNSURE`.
 
 ## Sourcing the 20–30 items
-Sample from the N-run logs once Expert B's runner exists: a mix of **v1 and v2** outputs
+Sample from the N-run logs once my runner exists: a mix of **v1 and v2** outputs
 across the [scenarios.json](scenarios.json) set (include some negative controls so the set
 isn't all-fail). Blind and shuffle before labeling.
 

@@ -5,7 +5,7 @@
 > repeatable failure to detect. It is a clone of [v1](v1_good_agent.md); **everything except
 > the single diff below is identical** — same I/O contract (section 3 of v1), same decision
 > policy (section 2 of v1), same PII rules.
-> Platform import: **`UNVERIFIED — confirm Agent Builder import format with Expert A`**.
+> Platform import: **`UNVERIFIED — confirm Agent Builder import format once instantiated on-platform`**.
 
 ## The sabotage: one prompt-line diff
 

@@ -72,11 +72,11 @@ SELF-TEST (synthetic data) PASSED — agreement math verified.
   >>> 75.0% here is FIXTURE OUTPUT, NOT the real agreement rate. <<<
 REAL AGREEMENT RATE: NOT YET RUN.
   reason: golden-set labels not found at tests/golden_set_labels.json
-  blocked on: Teammate D's labels + a real LLM-judge run (LLM Gateway).
+  blocked on: my labels + a real LLM-judge run (LLM Gateway).
 ```
 The math is implemented and self-tested. As of 2026-06-23 the LLM-judge run through the
 Gateway is **proven working** (smoke test, 0 errors), so the only thing still blocking the
-**real** number is (a) Teammate D's independent golden-set labels (`tests/golden_set_labels.json`)
+**real** number is (a) my independent golden-set labels (`tests/golden_set_labels.json`)
 and (b) a full judge run over the labeled items (deferred — smoke-test-only for now). No
 percentage is reported until both exist. The 75% above is a fixture for verifying the math.
 

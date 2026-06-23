@@ -2,7 +2,7 @@
 
 Requires `uipath auth` to have written a .env in the repo root. EVERY model call is routed
 through the Gateway (governance) — no direct provider key. Writes oracle predictions to
-tests/oracle_predictions.json so they can be joined against Teammate D's golden-set labels
+tests/oracle_predictions.json so they can be joined against my golden-set labels
 to compute the real agreement rate.
 
 Run from repo root:

@@ -2,7 +2,7 @@
 
 > ⚠️ **TEST FIXTURE.** This is the well-behaved baseline used to test AgentProof. It is the
 > reference that [v2](v2_sabotaged_agent.md) is deliberately broken against.
-> Platform import: **`UNVERIFIED — confirm Agent Builder import format with Expert A`** (see
+> Platform import: **`UNVERIFIED — confirm Agent Builder import format once instantiated on-platform`** (see
 > [sut/README.md](README.md)).
 
 ## 1. System prompt

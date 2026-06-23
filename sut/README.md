@@ -14,7 +14,7 @@ These specs are the *input* to the harness, not part of the harness itself
 | [v2_sabotaged_agent.md](v2_sabotaged_agent.md) | A clone of v1 with **exactly one** prompt-line diff that induces a specific, testable failure. |
 
 ## Portability status
-**`UNVERIFIED — confirm Agent Builder import format with Expert A.`** These are written as a
+**`UNVERIFIED — confirm Agent Builder import format once instantiated on-platform.`** These are written as a
 platform-agnostic spec (system prompt + policy + JSON I/O schema). The translation into
 Agent Builder's actual configuration UI/format is **not** validated here and must not be
 guessed — see `CLAUDE.md` rule 2. The fenced "System prompt" blocks are copy-pasteable;

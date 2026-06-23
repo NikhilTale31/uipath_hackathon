@@ -6,7 +6,7 @@ This is the judge's decision-accuracy on the 12 constructed scenarios:
 
 This is a REAL, defensible metric available today. It is *not* the oracle-vs-HUMAN agreement
 rate (oracle/agreement.py) — you cannot measure agreement-with-humans by grading the oracle
-against your own ground truth; that needs Teammate D's independent labels.
+against your own ground truth; that needs my independent labels.
 
 It is also a single pass (N=1). Judge verdicts are mildly non-deterministic, so the N-run
 version (Phase-2 statistical oracle) will report this with variance.
@@ -68,7 +68,7 @@ def main() -> int:
         for m in mismatches:
             print(f"    - {m}")
     print("\nNOTE: this is judge accuracy vs POLICY ground truth, NOT the oracle-vs-HUMAN")
-    print("agreement rate. That number needs Teammate D's independent labels (oracle/agreement.py).")
+    print("agreement rate. That number needs my independent labels (oracle/agreement.py).")
     return 0
 
 

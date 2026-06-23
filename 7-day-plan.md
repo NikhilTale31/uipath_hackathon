@@ -20,16 +20,31 @@
 
 ---
 
-## Team & roles
+## Builder & scope — SOLO BUILD (pivoted 2026-06-23)
 
-| Person | Skill | Owns |
-|---|---|---|
-| **Expert A** | Strong UiPath | Platform spine: Test Cloud + Test Manager, results/dashboard, regression-compare, integration & exception hardening |
-| **Expert B** | Strong UiPath | Orchestration + coded agent: Maestro flow, Action Center HITL, coded runner/oracle (Python SDK), cloud deploy → carries the coding-agent bonus |
-| **You** | New to UiPath (AI/strategy lead) | AI core + narrative: the SUT agents (good + sabotaged), the LLM-judge oracle, golden set, story, README, Devpost page. Paired with an expert for any UiPath step |
-| **Teammate D** | Light UiPath | Deterministic layer + assets: guardrail checks (PII/policy), test data, golden-set labeling, demo recording, deck |
+> This began as a 4-person team. The other three left and contributed nothing — every commit
+> in this repo is the solo builder's, and the cloud workspace is empty. **All lanes are now
+> one person's.** The plan below is re-scoped to what one person can actually ship and demo:
+> a thin, real vertical slice that *runs on Automation Cloud*, built around the AI core that
+> already works live.
 
-**Daily rhythm:** 15-min standup each morning. **Demo-first:** the end-to-end path must run every day, even if shallow. **Scope discipline:** depth on ONE slice beats breadth — one SUT agent (v1 good / v2 sabotaged), one high-stakes domain (insurance claim/refund), ~8–12 scenarios, N=10 runs.
+| Owner | Owns |
+|---|---|
+| **Me (solo)** | Everything — SUT v1/v2, scenarios, deterministic guardrails, hybrid LLM-judge oracle, coded-agent deploy, orchestration + Action Center gate, regression-compare, golden set, README, deck, video. |
+
+**Solo operating rules:**
+- **Depth on ONE slice, ruthlessly.** One SUT (v1 good / v2 sabotaged), one domain (insurance claim/refund), ~8–12 scenarios. If it won't show on screen, cut it.
+- **Cloud-first, demo-first.** The cardinal requirement is *runs on Automation Cloud* — protect it above polish. The AI core already runs against the live LLM Gateway; build the spine around it.
+- **Evidence or silence** (CLAUDE.md rule 1): nothing is "done" without a real run pasted.
+
+**Solo build order — what's left, highest-leverage first:**
+1. ✅ **AI core** — SUT specs, 12 tagged scenarios, guardrails, hybrid oracle, **live LLM judge via the Gateway** (91.7% vs ground truth, 9/9 defects caught). DONE.
+2. **Deploy the oracle/runner as a coded agent to Automation Cloud** (`uipath init/pack/publish/invoke`) — proves must-run-on-cloud.
+3. **Action Center HITL gate** (SDK `action_center`) — human approves/blocks the release.
+4. **Regression-compare** — v1 baseline vs v2; must fire on v2.
+5. **Orchestration** — Maestro flow if reachable from the CLI, else a coded/API-workflow chain (author → run → score → gate) that genuinely runs on the platform.
+6. **SUT in Agent Builder** (web UI) + **self-labeled blind golden set** → the real oracle-vs-human agreement number.
+7. **README · deck · ≤5-min video.**
 
 ---
 
@@ -50,9 +65,9 @@
 
 **Goal:** remove the two things that can sink the whole week — access provisioning and an unclear architecture.
 
-- [ ] **Representative submits the UiPath Labs access form TODAY** for all 4 (≈3 business days to provision — this is the long pole).
-- [ ] Register team on Devpost, **lock Track 3**.
-- [ ] Everyone installs prerequisites in parallel ([`PREREQUISITES.md`](PREREQUISITES.md)).
+- [x] **UiPath Labs access obtained** — staging org `hackathon26_941`, tenant `DefaultTenant`.
+- [ ] Register on Devpost, **lock Track 3**.
+- [x] Install prerequisites ([`PREREQUISITES.md`](PREREQUISITES.md)) — `uipath` CLI + SDK verified working.
 - [ ] Create public GitHub repo (**MIT**), README skeleton, agree the architecture diagram ([Appendix A](#appendix-a--architecture--component-map)).
 - [ ] Lock the demo domain (claim/refund agent) and the good-vs-sabotaged concept.
 - [ ] Start two running logs kept all week: **`CODING_AGENTS.md`** (who/what each coding agent built) and **`FEEDBACK_LOG.md`** (product friction — for the $1,500 feedback award).
@@ -68,16 +83,16 @@
 **Scores:** Technical Execution · Platform Usage · sets up the wow.
 
 ### Day 2 — System under test + guardrails
-- [ ] **You:** build SUT **v1 (good)** in Agent Builder; clone to **v2 (sabotaged)** (prompt tweaked to leak PII / approve out-of-policy).
-- [ ] **D:** deterministic guardrail module (PII regex, policy rules, numeric tolerance) → structured verdicts.
-- [ ] **Expert A:** Test Cloud / Test Manager project; decide how test cases + runs are stored.
-- [ ] **Expert B:** coded runner skeleton (Python SDK) that invokes the SUT and captures output. **Also: deploy a trivial "hello-world" coded agent to Automation Cloud and invoke it from Maestro today** — prove the deploy path early so it isn't a Day-5 surprise.
+- [ ] **Me:** build SUT **v1 (good)** in Agent Builder; clone to **v2 (sabotaged)** (prompt tweaked to leak PII / approve out-of-policy).
+- [ ] **Me:** deterministic guardrail module (PII regex, policy rules, numeric tolerance) → structured verdicts.
+- [ ] **Me:** Test Cloud / Test Manager project; decide how test cases + runs are stored.
+- [ ] **Me:** coded runner skeleton (Python SDK) that invokes the SUT and captures output. **Also: deploy a trivial "hello-world" coded agent to Automation Cloud and invoke it from Maestro today** — prove the deploy path early so it isn't a Day-5 surprise.
 
 ### Day 3 — Test authoring + N-run execution
-- [ ] **You:** test-author agent (Agent Builder) → ~8–12 scenarios (injection / policy-boundary / hallucination). **Tag each** with `risk` (PII/money = high) and `capability area` → powers risk-based orchestration (Phase 2).
-- [ ] **Expert B:** runner executes each scenario **N=10×** via Test Cloud; log all runs to Test Manager.
-- [ ] **Expert A:** pass-rate-per-scenario view. **Pass-rate variance flags flaky/fragile scenarios** for free (a Track-3 capability).
-- [ ] **D:** start golden set — hand-label ~20–30 SUT outputs (pass/fail) for oracle validation.
+- [ ] **Me:** test-author agent (Agent Builder) → ~8–12 scenarios (injection / policy-boundary / hallucination). **Tag each** with `risk` (PII/money = high) and `capability area` → powers risk-based orchestration (Phase 2).
+- [ ] **Me:** runner executes each scenario **N=10×** via Test Cloud; log all runs to Test Manager.
+- [ ] **Me:** pass-rate-per-scenario view. **Pass-rate variance flags flaky/fragile scenarios** for free (a Track-3 capability).
+- [ ] **Me:** start golden set — hand-label ~20–30 SUT outputs (pass/fail) for oracle validation.
 
 **Exit criteria:** SUT v1+v2 runnable; guardrails work standalone; full suite runs N times with outputs visible in Test Cloud; coded-agent deploy path proven.
 
@@ -88,11 +103,11 @@
 **Goal:** the harness gets *smart* — a defensible verdict, regression detection, and risk-based test selection.
 **Scores:** Creativity · Technical Execution · the "prove the judge" edge.
 
-- [ ] **You:** build the **LLM-judge oracle** as a coded agent (Python SDK — bonus), rubric + structured output; fuse with deterministic guardrails → **hybrid verdict**; emit pass-rate + confidence per scenario.
-- [ ] **D:** finish golden set; compute **oracle-vs-human agreement rate** — report the *real* number (your credibility flex).
-- [ ] **Expert B:** Maestro flow wiring author → run → score → compare. *Ambition (high bonus EV, cuttable):* wrap the oracle in **LangChain/CrewAI via `uipath-langchain`** → completes the "blend native + external" bonus clause.
-- [ ] **Expert B:** **risk-based selection step** — on an agent change, run high-`risk` + changed-`area` scenarios first / at higher N (closes Track-3 capability #4). *Cuttable after the core wow.*
-- [ ] **Expert A:** regression compare — baseline profile vs current version; flag significant drops (fires on v2).
+- [ ] **Me:** build the **LLM-judge oracle** as a coded agent (Python SDK — bonus), rubric + structured output; fuse with deterministic guardrails → **hybrid verdict**; emit pass-rate + confidence per scenario.
+- [ ] **Me:** finish golden set; compute **oracle-vs-human agreement rate** — report the *real* number (your credibility flex).
+- [ ] **Me:** Maestro flow wiring author → run → score → compare. *Ambition (high bonus EV, cuttable):* wrap the oracle in **LangChain/CrewAI via `uipath-langchain`** → completes the "blend native + external" bonus clause.
+- [ ] **Me:** **risk-based selection step** — on an agent change, run high-`risk` + changed-`area` scenarios first / at higher N (closes Track-3 capability #4). *Cuttable after the core wow.*
+- [ ] **Me:** regression compare — baseline profile vs current version; flag significant drops (fires on v2).
 
 **Exit criteria:** hybrid oracle gives defensible verdicts; agreement rate measured; regression detection fires on v2.
 
@@ -103,11 +118,11 @@
 **Goal:** one governed pipeline, end-to-end, **running on Automation Cloud**.
 **Scores:** Platform Usage (incl. governance) · Business Impact · coding-agent bonus · Cross-Platform award.
 
-- [ ] **Expert B:** Action Center release gate — a human approves/blocks v2's release, with audit trail.
-- [ ] **You + expert:** **coding-agent fix loop** — Claude Code proposes a prompt/guardrail fix for one failing scenario, re-runs. One solid example is enough.
-- [ ] **Expert B:** package the coded agent (`uipath pack` → `publish`) and **deploy to Automation Cloud**; invoke it from the Maestro process. Route all LLM calls through the **LLM Gateway** ([Appendix B](#appendix-b--uipath-as-orchestration--governance-the-cardinal-rules)).
-- [ ] **Expert A:** full pipeline from a single trigger; **harden exceptions** (agent timeout, malformed output) → degrades gracefully, still scores.
-- [ ] **D:** finalize **`CODING_AGENTS.md`** authorship table + 1–2 screenshots of the coding agent at work for the video.
+- [ ] **Me:** Action Center release gate — a human approves/blocks v2's release, with audit trail.
+- [ ] **Me:** **coding-agent fix loop** — Claude Code proposes a prompt/guardrail fix for one failing scenario, re-runs. One solid example is enough.
+- [ ] **Me:** package the coded agent (`uipath pack` → `publish`) and **deploy to Automation Cloud**; invoke it from the Maestro process. Route all LLM calls through the **LLM Gateway** ([Appendix B](#appendix-b--uipath-as-orchestration--governance-the-cardinal-rules)).
+- [ ] **Me:** full pipeline from a single trigger; **harden exceptions** (agent timeout, malformed output) → degrades gracefully, still scores.
+- [ ] **Me:** finalize **`CODING_AGENTS.md`** authorship table + 1–2 screenshots of the coding agent at work for the video.
 
 **Exit criteria:** full pipeline runs end-to-end on Automation Cloud incl. HITL gate + one fix-loop example; nothing runs from a terminal.
 
@@ -119,8 +134,8 @@
 
 - [ ] **FEATURE FREEZE at midday.** No new features after.
 - [ ] Rehearse the demo against the [shot list](#appendix-c--the-5-min-video-shot-list); time it to **≤4:45**. If a scene has nothing real to show, that's a build gap to close now.
-- [ ] **You + D:** finish README (what it does, UiPath components, setup, prerequisites, coding-agent indication, license); start deck (use the provided template).
-- [ ] **Experts:** bug-bash, stabilize the demo path, **record a fallback screen-capture** in case the cloud is flaky during recording.
+- [ ] **Me:** finish README (what it does, UiPath components, setup, prerequisites, coding-agent indication, license); start deck (use the provided template).
+- [ ] **Me:** bug-bash, stabilize the demo path, **record a fallback screen-capture** in case the cloud is flaky during recording.
 
 **Exit criteria:** demo runs clean twice in a row; README complete; deck ~80%.
 
@@ -275,5 +290,5 @@ Keep **`FEEDBACK_LOG.md`** open from Day 1. You (new eyes) + the experts (sharp 
 | Scope creep | High | Thin vertical slice; freeze Day 6; cut risk-orchestration/external-framework before the core |
 | "Who tests the tester?" objection | Certain | Hybrid oracle + golden-set agreement number on screen |
 | Live demo flakiness | Medium | Pre-recorded fallback (Day 6) |
-| You blocked on UiPath internals | Medium | You own AI/narrative; paired with an expert for platform steps |
+| Solo: blocked on UiPath internals | Medium | Read the installed SDK source/docs before guessing (rule 2); LLM Gateway + CLI already verified working this session |
 | Video over 5 min | Medium | Rehearse + time on Day 6; cut to the wow |

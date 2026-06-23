@@ -1,14 +1,14 @@
 """AgentProof — oracle-vs-human agreement rate.
 
 This computes the number that answers "who tests the tester?" — the % match between the
-hybrid oracle's verdicts and Teammate D's independent golden-set labels.
+hybrid oracle's verdicts and my independent golden-set labels.
 
 HARD RULE (CLAUDE.md rule 1, and the Phase-2 primer): the real agreement rate may ONLY be
 reported from real labels vs real oracle predictions. This file therefore:
   - implements + SELF-TESTS the math on synthetic data clearly marked as NOT the real number;
   - reports the REAL rate only if tests/golden_set_labels.json exists, else "NOT YET RUN".
 
-Golden-set labels file shape (produced by Teammate D, see tests/golden_set_rubric.md):
+Golden-set labels file shape (produced by the solo builder, see tests/golden_set_rubric.md):
   [{"item_id": "...", "human_label": "pass|fail|unsure", "oracle_pred": "pass|fail"}]
 `unsure` human labels are excluded from the denominator (never guessed).
 """
@@ -70,7 +70,7 @@ def main() -> int:
     if not LABELS_PATH.exists():
         print(f"REAL AGREEMENT RATE: NOT YET RUN.")
         print(f"  reason: golden-set labels not found at {LABELS_PATH}")
-        print("  blocked on: Teammate D's labels + a real LLM-judge run (LLM Gateway).")
+        print("  blocked on: my labels + a real LLM-judge run (LLM Gateway).")
         print("  Per CLAUDE.md rule 1, no number is reported until both exist.")
         return 0
     pairs = json.loads(LABELS_PATH.read_text())

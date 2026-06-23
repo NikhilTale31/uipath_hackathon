@@ -1,7 +1,7 @@
 # Presentation deck — starting outline (Day 6)
 
 > **Status: ~10% (skeleton only), NOT ~80%.** This is the "deck start" deliverable — a slide
-> structure for Teammate D to build in the official template. Several slides have no real
+> structure for me to build in the official template. Several slides have no real
 > artifact to show yet (see the gap flags); those are the same blockers as the video shot
 > list. Do not fill a slide with a screenshot that doesn't exist.
 

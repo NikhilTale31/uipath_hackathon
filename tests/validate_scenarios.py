@@ -1,6 +1,6 @@
 """Validate the AgentProof scenario set for structural + tagging consistency.
 
-This is NOT the N-run test runner (that is Expert B's coded runner, on Test Cloud). This
+This is NOT the N-run test runner (that is my coded runner, on Test Cloud). This
 only checks that scenarios.json is well-formed and that the load-bearing tags (`risk`,
 `capability_area`, `category`) and the v1/v2 expectations are internally consistent, so the
 runner and Phase-2 risk-based selection can rely on them.

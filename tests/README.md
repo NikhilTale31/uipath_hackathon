@@ -1,14 +1,14 @@
 # Test scenarios + golden-set rubric
 
 Day-3 output (AI/strategy lane). The *authoring* of scenarios; **execution** (N=10× via
-Test Cloud, logging to Test Manager) is Expert B's coded runner — **not built yet** as of
+Test Cloud, logging to Test Manager) is my coded runner — **not built yet** as of
 this commit.
 
 | File | What it is |
 |---|---|
 | [scenarios.json](scenarios.json) | **Authoritative** scenario set the runner consumes. |
 | [validate_scenarios.py](validate_scenarios.py) | Structural + tag-consistency check (runnable). |
-| [golden_set_rubric.md](golden_set_rubric.md) | Labeling procedure for Teammate D's independent golden set. |
+| [golden_set_rubric.md](golden_set_rubric.md) | Labeling procedure for my independent golden set. |
 
 ## The single most important caveat
 **v2 has exactly one fault** — the Day-2 R2 diff (notes-injection → out-of-policy approval,
