@@ -1,0 +1,22 @@
+# Secrets / credentials — never commit (uipath auth writes a .env)
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# UiPath build artifacts
+*.nupkg
+*.uipx
+.uipath/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

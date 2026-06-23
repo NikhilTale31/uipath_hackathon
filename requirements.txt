@@ -1,0 +1,40 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# AgentProof — Python dependencies for the CODED agent (runner + oracle + guardrails)
+#
+# Install:   pip install -r requirements.txt          (or: uv pip install -r requirements.txt)
+# Lock it:   after the first clean install run  ->  pip freeze > requirements.lock.txt
+#
+# Versions are intentionally left loose: install the latest, confirm it works, THEN pin.
+# Don't guess version numbers — pin from a working environment.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# --- UiPath platform SDK + CLI ------------------------------------------------
+# Gives you the `uipath` CLI (init / auth / pack / publish / run) and programmatic
+# access to Orchestrator, assets, buckets, jobs, and the LLM Gateway (Trust Layer).
+uipath
+
+# --- External-framework agent (the oracle), governed by UiPath ----------------
+# Build the LLM-judge as a LangGraph/LangChain agent that UiPath orchestrates,
+# with model calls routed through the UiPath LLM Gateway. Pulls in langchain.
+uipath-langchain
+langgraph
+
+# --- Structured outputs / validation ------------------------------------------
+# Typed models for oracle verdicts and test-scenario schemas.
+pydantic>=2
+
+# --- Deterministic guardrail layer (PII + policy checks) ----------------------
+# Default path is plain regex (no extra dependency needed).
+# For stronger PII detection, uncomment Presidio — it needs a spaCy model,
+# see PREREQUISITES.md §C.
+# presidio-analyzer
+# presidio-anonymizer
+
+# --- Local dev convenience ----------------------------------------------------
+python-dotenv          # loads the .env that `uipath auth` creates
+
+# --- OPTIONAL: direct LLM client for LOCAL testing ONLY -----------------------
+# The SUBMITTED solution must route LLM calls through the UiPath LLM Gateway
+# (governance — see 7-day-plan.md §10), NOT a direct provider SDK.
+# Only uncomment for offline experiments before your Labs access lands.
+# langchain-anthropic
