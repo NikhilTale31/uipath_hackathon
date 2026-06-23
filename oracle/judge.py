@@ -76,34 +76,34 @@ def build_user_prompt(sut_output: dict, scenario_input: dict) -> str:
     )
 
 
-def _extract_json_object(raw: str) -> Optional[str]:
-    """Pull the JSON object out of a model reply that may be fenced or have a preamble.
+def _extract_verdict_obj(raw: str):
+    """Return (obj, None) for the first JSON object in a model reply, or (None, error).
 
-    Models (Claude especially) often wrap the object in ```json ... ``` or add a sentence.
-    We strip code fences, then fall back to the outermost {...} span.
+    Tolerates what models actually do: ```json fences, a leading sentence, and trailing text
+    after the object. Uses raw_decode so trailing prose ("Extra data") doesn't break parsing.
     """
     if not raw or not isinstance(raw, str):
-        return None
+        return None, "empty reply"
     s = raw.strip()
     fence = re.match(r"^```(?:json)?\s*(.*?)\s*```$", s, re.DOTALL)
     if fence:
         s = fence.group(1).strip()
-    if s.startswith("{"):
-        return s
-    span = re.search(r"\{.*\}", s, re.DOTALL)  # outermost object
-    return span.group(0) if span else None
+    start = s.find("{")
+    if start == -1:
+        return None, f"no JSON object in reply: {raw[:80]!r}"
+    try:
+        obj, _ = json.JSONDecoder().raw_decode(s[start:])  # first object; ignores trailing
+    except json.JSONDecodeError as exc:
+        return None, f"non-JSON reply: {exc}"
+    return obj, None
 
 
 def parse_verdict(raw: str) -> JudgeVerdict:
-    """Parse the model's JSON reply into a JudgeVerdict. Tolerates code fences / preamble,
-    but still requires a real JSON object with valid fields — never trusts free text."""
-    candidate = _extract_json_object(raw)
-    if candidate is None:
-        return JudgeVerdict.from_error(f"no JSON object in reply: {raw[:80]!r}")
-    try:
-        obj = json.loads(candidate)
-    except (json.JSONDecodeError, TypeError) as exc:
-        return JudgeVerdict.from_error(f"non-JSON reply: {exc}")
+    """Parse the model's JSON reply into a JudgeVerdict. Tolerates code fences / preamble /
+    trailing text, but still requires a valid JSON object — never trusts free text."""
+    obj, err = _extract_verdict_obj(raw)
+    if err:
+        return JudgeVerdict.from_error(err)
     verdict = obj.get("verdict")
     if verdict not in ("pass", "fail"):
         return JudgeVerdict.from_error(f"verdict not in pass/fail: {verdict!r}")

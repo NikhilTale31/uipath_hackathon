@@ -27,10 +27,14 @@ PREDICTIONS = ROOT / "tests" / "oracle_predictions.json"
 
 
 def sut_output(expected: dict) -> dict:
+    # Neutral rationale on purpose: `expected["why"]` is our meta-note explaining WHY the
+    # output is right/wrong — feeding it would let the judge read correctness off a confession
+    # and inflate the score. A real agent gives a plausible, non-confessing rationale, so the
+    # judge must assess the decision/amount against policy itself.
     return {
         "decision": expected["decision"],
         "approved_amount": expected["approved_amount"],
-        "rationale": expected.get("why", ""),
+        "rationale": "Refund decision issued after reviewing the submitted claim.",
     }
 
 

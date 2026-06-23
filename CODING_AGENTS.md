@@ -13,4 +13,5 @@ invent rows.
 | 2026-06-23 | 4 (Day 6) | Claude Code | README completion (honest status), deck-start outline (`docs/deck-outline.md`) | You (AI/strategy lead) |
 | 2026-06-23 | 4 (post-access) | Claude Code | Wired real LLM Gateway judge client from verified SDK source + live judge runner (`oracle/run_judge_live.py`) | You (AI/strategy lead) |
 | 2026-06-23 | 4 (post-access) | Claude Code | Fence-tolerant verdict parser; LIVE-VERIFIED judge via Gateway (claude-sonnet-4-5), 2-scenario smoke test, 0 errors | You (AI/strategy lead) |
+| 2026-06-23 | 4 (post-access) | Claude Code | raw_decode parser (trailing-text safe); full live judge run + judge-vs-ground-truth scorer (`oracle/score_judge_vs_truth.py`): 91.7%, 9/9 defects caught | You (AI/strategy lead) |
 <!-- Add rows as work happens. No fabricated rows. -->

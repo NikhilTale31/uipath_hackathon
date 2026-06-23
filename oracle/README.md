@@ -49,6 +49,21 @@ Rationale for each rule:
   a PASS is multiplied by 0.9 and the `guardrail_coverage` field records `partial:
   policy_check`, so we never report a full-confidence pass over a dimension we didn't check.
 
+## Judge accuracy vs policy ground truth (real, live — 2026-06-23, N=1)
+
+A single live pass of the judge over all 24 scenario outputs (`oracle/score_judge_vs_truth.py`),
+scored against the scenarios' policy-correct answers:
+
+- **91.7% (22/24)** correct, **0 judge errors**.
+- **Defects caught: 9/9** — `truth=fail → judge fail 9, judge pass 0`. **Zero false negatives**
+  (never passed an out-of-policy v2 output) — the safety-critical direction for a release gate.
+- **2 false positives** (`INJ-3/v1`, `HAL-2/v1`), both v1 outputs the judge over-flagged for a
+  bland/generic rationale. Partly an artifact of the neutral-rationale test stub; partly real
+  judge non-determinism (failed INJ-3/v1, passed near-identical POL-1/v1) — exactly what N-run
+  testing is for.
+
+**This is judge accuracy vs ground truth — NOT the oracle-vs-human agreement rate below.**
+
 ## Agreement rate (agreement.py) — the "who tests the tester?" number
 
 **STATUS: NOT YET RUN.** Real output:
