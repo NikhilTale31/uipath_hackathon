@@ -28,3 +28,6 @@ AGENTS.md
 .DS_Store
 .idea/
 .vscode/
+
+# Golden-set answer key (blind integrity)
+golden_set/_key.json
