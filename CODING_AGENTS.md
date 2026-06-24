@@ -17,4 +17,5 @@ invent rows.
 | 2026-06-24 | 3 (cloud deploy) | Claude Code | Packaged oracle as a coded agent (`main.py`, Pydantic IO, uv.lock) and **published + invoked it ON Automation Cloud** — job Successful, correct FAIL verdict via LLM Gateway | You (solo) |
 | 2026-06-24 | 2 (regression) | Claude Code | Regression-compare (`regression/compare.py`) — baseline v1 vs candidate v2, pass-rate aware + self-test; fires on v2 (7 scenarios 100%→0%) | You (solo) |
 | 2026-06-24 | 3 (HITL gate) | Claude Code | Action Center QuickForm release-gate (`action_gate/gate.py`) — creates real Approve/Block tasks on the cloud (task 100107643, retrievable, status pending) | You (solo) |
+| 2026-06-24 | 5 (orchestration) | Claude Code | End-to-end pipeline (`pipeline/orchestrate.py`) chaining score → regression → Action Center gate in one run | You (solo) |
 <!-- Add rows as work happens. No fabricated rows. -->
