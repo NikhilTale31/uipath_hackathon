@@ -10,25 +10,24 @@ guardrail/judge/fusion logic used locally (oracle/, guardrails/) runs here uncha
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Optional
+from typing import Any, Optional
+
+from pydantic import BaseModel
 
 from guardrails.deterministic import check_numeric_tolerance, check_pii, check_policy
 from oracle.hybrid import fuse
 from oracle.judge import UiPathGatewayJudgeClient, judge_output
 
 
-@dataclass
-class OracleIn:
+class OracleIn(BaseModel):
     """The claim context (SUT input) plus the SUT output under review."""
 
-    claim: dict
-    sut_output: dict
+    claim: dict[str, Any]
+    sut_output: dict[str, Any]
     model: Optional[str] = None  # override judge model id; default = claude-sonnet-4-5
 
 
-@dataclass
-class OracleOut:
+class OracleOut(BaseModel):
     verdict: str            # PASS | FAIL | INCONCLUSIVE
     confidence: float
     basis: str              # guardrail | judge | judge+guardrail | judge_unavailable

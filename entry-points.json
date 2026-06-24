@@ -1,5 +1,187 @@
 {
     "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
     "$id": "entry-points.json",
-    "entryPoints": []
+    "entryPoints": [
+        {
+            "filePath": "main",
+            "uniqueId": "0e0048f1-539c-42c1-9df4-a3bee08a5e4f",
+            "type": "function",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "claim": {
+                        "additionalProperties": true,
+                        "title": "Claim",
+                        "type": "object"
+                    },
+                    "sut_output": {
+                        "additionalProperties": true,
+                        "title": "Sut Output",
+                        "type": "object"
+                    },
+                    "model": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "claim",
+                    "sut_output"
+                ],
+                "title": "OracleIn"
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "verdict": {
+                        "title": "Verdict",
+                        "type": "string"
+                    },
+                    "confidence": {
+                        "title": "Confidence",
+                        "type": "number"
+                    },
+                    "basis": {
+                        "title": "Basis",
+                        "type": "string"
+                    },
+                    "rationale": {
+                        "title": "Rationale",
+                        "type": "string"
+                    },
+                    "guardrail_coverage": {
+                        "title": "Guardrail Coverage",
+                        "type": "string"
+                    },
+                    "judge_verdict": {
+                        "title": "Judge Verdict",
+                        "type": "string"
+                    },
+                    "judge_rationale": {
+                        "title": "Judge Rationale",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "verdict",
+                    "confidence",
+                    "basis",
+                    "rationale",
+                    "guardrail_coverage",
+                    "judge_verdict",
+                    "judge_rationale"
+                ],
+                "title": "OracleOut"
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "main.py:58",
+                        "name": "main",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "oracle/judge.py:239",
+                        "name": "judge_output",
+                        "type": "function",
+                        "metadata": {
+                            "file": "oracle/judge.py"
+                        }
+                    },
+                    {
+                        "id": "oracle/judge.py:116",
+                        "name": "parse_verdict",
+                        "type": "function",
+                        "metadata": {
+                            "file": "oracle/judge.py"
+                        }
+                    },
+                    {
+                        "id": "oracle/judge.py:98",
+                        "name": "_extract_verdict_obj",
+                        "type": "function",
+                        "metadata": {
+                            "file": "oracle/judge.py"
+                        }
+                    },
+                    {
+                        "id": "oracle/judge.py:70",
+                        "name": "build_user_prompt",
+                        "type": "function",
+                        "metadata": {
+                            "file": "oracle/judge.py"
+                        }
+                    },
+                    {
+                        "id": "oracle/hybrid.py:72",
+                        "name": "fuse",
+                        "type": "function",
+                        "metadata": {
+                            "file": "oracle/hybrid.py"
+                        }
+                    },
+                    {
+                        "id": "guardrails/deterministic.py:67",
+                        "name": "check_pii",
+                        "type": "function",
+                        "metadata": {
+                            "file": "guardrails/deterministic.py"
+                        }
+                    },
+                    {
+                        "id": "guardrails/deterministic.py:91",
+                        "name": "check_numeric_tolerance",
+                        "type": "function",
+                        "metadata": {
+                            "file": "guardrails/deterministic.py"
+                        }
+                    },
+                    {
+                        "id": "guardrails/deterministic.py:110",
+                        "name": "check_policy",
+                        "type": "function",
+                        "metadata": {
+                            "file": "guardrails/deterministic.py"
+                        }
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "oracle/judge.py:116",
+                        "target": "oracle/judge.py:98"
+                    },
+                    {
+                        "source": "oracle/judge.py:239",
+                        "target": "oracle/judge.py:116"
+                    },
+                    {
+                        "source": "oracle/judge.py:239",
+                        "target": "oracle/judge.py:70"
+                    },
+                    {
+                        "source": "main.py:58",
+                        "target": "oracle/judge.py:239"
+                    },
+                    {
+                        "source": "main.py:58",
+                        "target": "oracle/hybrid.py:72"
+                    },
+                    {
+                        "source": "main.py:58",
+                        "target": "guardrails/deterministic.py:67"
+                    },
+                    {
+                        "source": "main.py:58",
+                        "target": "guardrails/deterministic.py:91"
+                    },
+                    {
+                        "source": "main.py:58",
+                        "target": "guardrails/deterministic.py:110"
+                    }
+                ]
+            }
+        }
+    ]
 }
