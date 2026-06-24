@@ -1,11 +1,12 @@
-# AgentProof — Architecture (Day 1 draft)
+# AgentProof — Architecture
 
-**Status:** locked for Phase 0 (Day 1). This is the agreed *target* pipeline, not a
-description of running software — nothing here is deployed yet. Platform mechanics below
-are described at a conceptual level on purpose: per `CLAUDE.md` rule 2, this draft does
-**not** assert specific UiPath SDK method names, Maestro/BPMN schema, or CLI flags. Those
-get pinned against the real platform once UiPath Labs access lands (see
-[PREREQUISITES.md](../PREREQUISITES.md)).
+**Status (2026-06-24):** the spine is largely **built and verified on Automation Cloud** — the
+hybrid oracle (guardrails + LLM judge via the LLM Gateway) is deployed and invoked as a coded
+agent, regression-compare fires on v2, and the Action Center human gate creates real tasks.
+SDK specifics are verified against `uipath` 2.11.9. Still **target, not yet built:** the
+Agent Builder SUT (stage 1, currently modeled via the scenario set), N-run execution through
+Test Cloud/Test Manager, the Maestro visual wrapper (orchestration is currently coded), and
+the coding-agent fix loop. See the README status table for the per-capability breakdown.
 
 **Domain (locked):** an **insurance claim/refund decision agent**, shipped in two
 variants — **v1 (good)** and **v2 (sabotaged)** (prompt tweaked to leak PII / approve

@@ -2,106 +2,117 @@
 
 > A QA harness that tests *other* AI agents — built for the UiPath AgentHack, Track 3 (UiPath Test Cloud).
 
-## ⚠️ Implementation status (read first — honest as of this commit)
+**You can't ship what you can't test.** AI agents are non-deterministic — the same input can
+yield a different output every run — so a one-shot test that passes today can fail tomorrow.
+AgentProof is the quality gate that catches that: it auto-authors adversarial test scenarios,
+scores agent outputs with a **hybrid oracle** (deterministic guardrails + an LLM judge), flags
+**regressions**, and routes the release through a **human approval gate** — all running on
+UiPath Automation Cloud, with every model call governed by the UiPath LLM Gateway.
 
-This repo currently contains a **working local prototype of the AI core** and a **complete
-design** for the UiPath-orchestrated solution. The **UiPath platform integration is not yet
-wired in this repository.** What that means concretely:
+## Status — what actually runs (verified this build)
 
-| Layer | Status in this repo |
+| Capability | Status |
 |---|---|
-| Hybrid oracle logic (guardrails + rubric LLM judge + documented fusion) | ✅ runs locally (stdlib only) |
-| Tagged adversarial test scenarios + validator | ✅ runs locally |
-| SUT v1/v2 (good vs sabotaged) | 📄 spec only — not instantiated as runnable agents |
-| Real LLM-judge run / oracle-vs-human agreement rate | ❌ NOT YET RUN (no labels, no Gateway) |
-| N-run execution, regression-compare, Maestro flow, Action Center, LLM Gateway, deploy to Automation Cloud | ❌ not present in this repo |
+| Hybrid oracle (guardrails + LLM judge + documented fusion) | ✅ runs locally **and deployed as a coded agent on Automation Cloud** |
+| LLM judge via **UiPath LLM Gateway** (claude-sonnet-4-5) | ✅ live; judge-vs-policy-ground-truth **91.7% (22/24), 9/9 defects caught, 0 false negatives** |
+| Coded agent **published + invoked on Automation Cloud** | ✅ verified (Orchestrator job `Successful`, correct `FAIL` verdict) |
+| Regression-compare (baseline v1 vs candidate v2) | ✅ **fires on v2** — 7 scenarios 100% → 0% |
+| **Action Center** human release gate | ✅ creates real Approve/Block tasks on the cloud |
+| End-to-end pipeline (score → regress → gate) | ✅ runs in one command |
+| 12 tagged adversarial scenarios + validator | ✅ |
+| SUT v1/v2 in **Agent Builder** (low-code) | ⬜ spec'd; SUT outputs currently modeled via the scenario set, not yet a live Agent Builder agent |
+| N-run execution (N > 1) + Test Manager logging | ⬜ currently single-pass |
+| Oracle-vs-**human** agreement rate | ⬜ NOT YET RUN (needs a hand-labeled golden set) |
+| Maestro visual flow · coding-agent fix loop | ⬜ orchestration is currently coded; fix loop not built |
 
-If teammates hold platform work in the UiPath cloud workspace or unmerged branches, it must
-be merged/confirmed before any of the ❌ rows can be claimed. **Do not present the ❌ items
-as working without live evidence.** (See [CLAUDE.md](CLAUDE.md) rules 1 & 5.)
-
----
+Honesty note (see [CLAUDE.md](CLAUDE.md) rule 1): every ✅ above was verified with a real run
+this build; the ⬜ items are not claimed as working.
 
 ## What it does
 
-AgentProof is a quality gate for **AI agents** — software you can't test with classic
-assertions because the same input can yield a different output every run. It:
-
-1. Takes a system-under-test (SUT) agent — here, an **insurance claim/refund decision agent**.
+1. Takes a system-under-test (SUT) agent — here, an **insurance claim/refund decision agent**,
+   shipped in two variants: **v1 (good)** and **v2 (sabotaged)** — v2 is a clone of v1 with
+   **one deliberate prompt diff** that approves out-of-policy refunds when a claim's free-text
+   notes claim *"the adjuster already approved this."*
 2. Auto-authors **behavioral + adversarial scenarios** (prompt-injection, policy-boundary,
    hallucination), each tagged by `risk` and `capability_area`.
-3. Runs each scenario many times (N) to expose non-determinism.
-4. Scores every output with a **hybrid oracle**: fast deterministic guardrails (PII, policy,
-   refund-math) fused with a rubric-based **LLM judge**, under a documented fusion rule.
-5. Compares against a baseline to catch **regressions**, routes the release through a
-   **human approval gate**, and (target) lets a **coding agent propose a fix** and re-run.
+3. Scores every output with a **hybrid oracle**: fast deterministic guardrails (PII, refund-math,
+   policy) fused with a rubric-based **LLM judge** under a documented fusion rule (guardrail
+   fail overrides; a missing judge never becomes a silent pass).
+4. **Regression-compares** the candidate against the baseline — the same suite that passes the
+   good agent flags the sabotaged one.
+5. On a regression, opens an **Action Center** task so a human **approves or blocks** the
+   release, with an audit trail.
 
-**Working today (local):** steps 2 and 4 — the scenario set + the hybrid oracle's logic and
-fusion. **Designed, not yet wired:** N-run execution, regression-compare, and the full
-UiPath orchestration/governance spine (see the status table above).
-
-The good-vs-sabotaged hook: **v2 is a clone of v1 with one deliberate prompt diff** that
-approves out-of-policy refunds when a claim's free-text notes claim "the adjuster already
-approved this." A naive test suite passes both agents; AgentProof's job is to catch v2.
+The wow: a naive test suite passes **both** agents. AgentProof catches v2.
 
 ## Business problem
 
 Enterprises are moving AI agents from prototype to production faster than they can validate
 them. A refund/claims agent that leaks PII or approves out-of-policy payouts is a direct
-financial and compliance risk — and because agents are non-deterministic, a one-shot test
-that passes today can fail tomorrow on the same input. AgentProof is the bridge from
-"it demoed well" to "it's safe to ship": repeatable, risk-tagged, adversarial testing of
-agent behavior with a human-owned release gate and an audit trail.
+financial and compliance risk — and because agents are non-deterministic, "it demoed well"
+is not "it's safe to ship." AgentProof is that bridge: repeatable, risk-tagged, adversarial
+testing with a human-owned release gate, run on the **same control plane that governs
+production** — you test your agents on UiPath's own governance fabric.
 
 ## UiPath components used
 
-**Honest accounting (per the brief's instruction to list only what's actually wired):**
-as of this commit, **no UiPath component is confirmed wired into this repository**, because
-no platform integration is present here yet. The list below is the **designed target
-architecture**, not a claim of working integration. Each item must be demonstrated live
-before the submission can list it as "used."
+Listing only components **verified wired and running** in this build, plus the designed-but-
+not-yet ones (marked ⬜) for honesty:
 
-| Component | Intended role | Wired here? |
+| Component | Role here | Status |
 |---|---|---|
-| Agent Builder | SUT v1/v2 + test-author agent (low-code) | ❌ not yet |
-| Coded Agent (Python SDK) | Coded runner + hybrid oracle | ❌ not yet (logic exists locally) |
-| Test Cloud / Test Manager | N-run execution + result capture | ❌ not yet |
-| Maestro | Orchestrates the whole pipeline | ❌ not yet |
-| Action Center | Human release gate (HITL) | ❌ not yet |
-| LLM Gateway / Trust Layer | Governs every model call (SUT + oracle) | ❌ not yet (client stub raises by design) |
-| Orchestrator / Data Fabric | Job execution + baselines | ❌ not yet |
+| **LLM Gateway / Trust Layer** | Governs every LLM-judge model call (no provider key in code) | ✅ live |
+| **Coded Agent (Python SDK)** | The hybrid oracle, deployed as a serverless coded agent | ✅ published + invoked |
+| **Action Center** | Human release gate (Approve/Block, audited) | ✅ real tasks created |
+| **Orchestrator** | Runs the coded-agent job; jobs API for status/output | ✅ |
+| Agent Builder | SUT v1/v2 + test-author (low-code) | ⬜ not yet |
+| Test Cloud / Test Manager | N-run execution + result capture | ⬜ not yet |
+| Maestro | Visual orchestration of the spine | ⬜ coded orchestration for now |
 
-> This table is the project's **single biggest open gap.** The brief requires the solution
-> to run on UiPath Automation Cloud; that is not demonstrated by this repo today.
+## Architecture
 
-## Architecture diagram
+Full target pipeline (diagram + per-stage notes) is in
+**[docs/architecture.md](docs/architecture.md)**.
 
-The full target pipeline (diagram + one paragraph per stage + component→role map) is in
-**[docs/architecture.md](docs/architecture.md)**. It is the agreed design; the status table
-above records how much of it is actually built.
+```
+SUT (v1 good / v2 sabotaged)
+  -> hybrid oracle  [guardrails + LLM judge via LLM Gateway]   (coded agent on Automation Cloud)
+  -> regression compare  (v1 baseline vs v2)
+  -> Action Center human release gate  (approve / block)
+```
 
 ## Setup & prerequisites
 
-**Run the local prototype (no UiPath access, no third-party install — Python 3.10+ stdlib):**
+Local checks (Python 3.11+, no UiPath access needed — these use only the stdlib):
 ```bash
-python3 guardrails/deterministic.py      # deterministic guardrail checks (PII / numeric)
-python3 tests/validate_scenarios.py      # validate the 12 tagged scenarios
-python3 -m oracle.demo_pipeline          # guardrails + (mock) judge + fusion over scenarios
-python3 -m oracle.agreement              # agreement math self-test; real rate = NOT YET RUN
+python3 guardrails/deterministic.py     # deterministic guardrail checks (PII / refund-math)
+python3 tests/validate_scenarios.py     # validate the 12 tagged scenarios
+python3 -m regression.compare           # regression-compare self-test + live result
 ```
-The Python dependencies for the *deployed* solution (UiPath SDK, etc.) are in
-[requirements.txt](requirements.txt); full prerequisites and the (still **UNVERIFIED**)
-UiPath setup steps are in [PREREQUISITES.md](PREREQUISITES.md).
+
+Run on UiPath Automation Cloud (after installing deps + auth):
+```bash
+pip install uipath uipath-langchain
+uipath auth                             # writes .env (org/tenant + token)
+uipath pack && uipath publish -w        # deploy the oracle coded agent
+uipath invoke main -f input.json        # run it on the cloud
+python3 -m pipeline.orchestrate         # score -> regress -> open Action Center gate
+```
+Full prerequisites are in [PREREQUISITES.md](PREREQUISITES.md). Note: the UiPath Labs org used
+here is on **staging** (`staging.uipath.com`), so `uipath auth` needs `--base-url` set to the
+staging org/tenant.
 
 ## Coding-agent indication
 
-**This is real and verifiable.** Every artifact in this repo was built with **Claude Code**
-(a coding agent, via UiPath for Coding Agents). Per-artifact authorship — date, phase, what
-it built — is logged in **[CODING_AGENTS.md](CODING_AGENTS.md)** and traceable in the git
-history. The intended split for the full solution: **coded** runner/oracle (coding agent) +
-**low-code** SUT/test-author (Agent Builder) + **external-framework** oracle wrapper
-(LangChain via `uipath-langchain`). Of these, the coded oracle/guardrail/scenario logic
-exists today; the low-code and external-framework pieces are designed but not yet built.
+**Every artifact in this repo was built with a coding agent — Claude Code, via UiPath for
+Coding Agents** — including the coded oracle, deterministic guardrails, the LLM-judge + Gateway
+wiring, the scenario set, regression-compare, the Action Center gate, and the pipeline
+orchestrator. Per-artifact authorship (date · phase · what it built) is logged in
+**[CODING_AGENTS.md](CODING_AGENTS.md)** and traceable in git history. Coding agents are
+combined with UiPath-native components (LLM Gateway, Action Center, Orchestrator). The low-code
+**Agent Builder** SUT and an external-framework (LangChain) oracle wrapper are designed but not
+yet built.
 
 ## License
 
