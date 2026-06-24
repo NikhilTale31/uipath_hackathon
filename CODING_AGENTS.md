@@ -16,4 +16,5 @@ invent rows.
 | 2026-06-23 | 4 (post-access) | Claude Code | raw_decode parser (trailing-text safe); full live judge run + judge-vs-ground-truth scorer (`oracle/score_judge_vs_truth.py`): 91.7%, 9/9 defects caught | You (AI/strategy lead) |
 | 2026-06-24 | 3 (cloud deploy) | Claude Code | Packaged oracle as a coded agent (`main.py`, Pydantic IO, uv.lock) and **published + invoked it ON Automation Cloud** — job Successful, correct FAIL verdict via LLM Gateway | You (solo) |
 | 2026-06-24 | 2 (regression) | Claude Code | Regression-compare (`regression/compare.py`) — baseline v1 vs candidate v2, pass-rate aware + self-test; fires on v2 (7 scenarios 100%→0%) | You (solo) |
+| 2026-06-24 | 3 (HITL gate) | Claude Code | Action Center QuickForm release-gate (`action_gate/gate.py`) — creates real Approve/Block tasks on the cloud (task 100107643, retrievable, status pending) | You (solo) |
 <!-- Add rows as work happens. No fabricated rows. -->
