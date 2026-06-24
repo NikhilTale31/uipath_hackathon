@@ -164,7 +164,16 @@ class UiPathGatewayJudgeClient:
             )
             return resp.choices[0].message.content or ""
 
-        return asyncio.run(_run())
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return asyncio.run(_run())  # no loop running (CLI / local scripts)
+        # already inside an event loop (e.g. the UiPath coded-agent runtime):
+        # run the coroutine in a separate thread with its own loop.
+        import concurrent.futures
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+            return pool.submit(lambda: asyncio.run(_run())).result()
 
 
 class MockJudgeClient:

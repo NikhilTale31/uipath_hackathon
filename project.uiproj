@@ -1,0 +1,6 @@
+{
+  "ProjectType": "Function",
+  "Name": "agentproof-oracle",
+  "Description": "AgentProof hybrid oracle \u2014 coded agent that scores AI-agent outputs (guardrails + LLM judge via the UiPath LLM Gateway)",
+  "MainFile": null
+}

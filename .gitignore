@@ -19,6 +19,11 @@ venv/
 *.uipx
 .uipath/
 
+# uipath init generated reference docs + tooling (regenerable via `uipath init`)
+.agent/
+.claude/
+AGENTS.md
+
 # OS / editor
 .DS_Store
 .idea/
