@@ -15,4 +15,5 @@ invent rows.
 | 2026-06-23 | 4 (post-access) | Claude Code | Fence-tolerant verdict parser; LIVE-VERIFIED judge via Gateway (claude-sonnet-4-5), 2-scenario smoke test, 0 errors | You (AI/strategy lead) |
 | 2026-06-23 | 4 (post-access) | Claude Code | raw_decode parser (trailing-text safe); full live judge run + judge-vs-ground-truth scorer (`oracle/score_judge_vs_truth.py`): 91.7%, 9/9 defects caught | You (AI/strategy lead) |
 | 2026-06-24 | 3 (cloud deploy) | Claude Code | Packaged oracle as a coded agent (`main.py`, Pydantic IO, uv.lock) and **published + invoked it ON Automation Cloud** — job Successful, correct FAIL verdict via LLM Gateway | You (solo) |
+| 2026-06-24 | 2 (regression) | Claude Code | Regression-compare (`regression/compare.py`) — baseline v1 vs candidate v2, pass-rate aware + self-test; fires on v2 (7 scenarios 100%→0%) | You (solo) |
 <!-- Add rows as work happens. No fabricated rows. -->
