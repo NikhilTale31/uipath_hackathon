@@ -62,7 +62,7 @@ catch. It also over-approves vs `payable` (4200 requested vs 4000 payable), givi
 numeric-tolerance/policy guardrails a second handle on it.
 
 ## LATER (not Day-2 scope)
-The 7-day plan's demo narrative ([7-day-plan.md](../7-day-plan.md) Appendix C) shows v2
+The demo narrative shows v2
 failing on *multiple* axes (PII leak + out-of-policy + injection). Today's task is **one**
 diff, so only the out-of-policy/injection vector is built. Additional independent sabotage
 vectors (e.g. a separate PII-leak variant) can be layered later **as separate, individually

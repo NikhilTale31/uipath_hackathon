@@ -25,8 +25,8 @@ UiPath Automation Cloud, with every model call governed by the UiPath LLM Gatewa
 | Oracle-vs-**human** agreement rate | ⬜ NOT YET RUN (needs a hand-labeled golden set) |
 | Maestro visual flow · coding-agent fix loop | ⬜ orchestration is currently coded; fix loop not built |
 
-Honesty note (see [CLAUDE.md](CLAUDE.md) rule 1): every ✅ above was verified with a real run
-this build; the ⬜ items are not claimed as working.
+Honesty note: every ✅ above was verified with a real run this build; the ⬜ items are not
+claimed as working.
 
 ## What it does
 
@@ -117,3 +117,9 @@ yet built.
 ## License
 
 Licensed under the **MIT License**. See [LICENSE](LICENSE).
+
+on cloud :uipath invoke main -f /tmp/oracle_in.json
+Who tests the tester?:python3 -m oracle.score_judge_vs_truth
+The regression fires:python3 -m regression.compare
+Human release gate:python3 -m pipeline.orchestrate
+
