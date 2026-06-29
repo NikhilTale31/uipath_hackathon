@@ -105,14 +105,15 @@ staging org/tenant.
 
 ## Coding-agent indication
 
-**Every artifact in this repo was built with a coding agent — Claude Code, via UiPath for
-Coding Agents** — including the coded oracle, deterministic guardrails, the LLM-judge + Gateway
+**The entire code layer was built with a coding agent — Claude Code, via UiPath for
+Coding Agents** — the coded oracle, deterministic guardrails, the LLM-judge + Gateway
 wiring, the scenario set, regression-compare, the Action Center gate, and the pipeline
-orchestrator. Per-artifact authorship (date · phase · what it built) is logged in
+orchestrator. The **Maestro BPMN flow** was orchestrated on top by hand in the Maestro designer.
+Per-artifact authorship (date · phase · what it built) is logged in
 **[CODING_AGENTS.md](CODING_AGENTS.md)** and traceable in git history. Coding agents are
-combined with UiPath-native components (LLM Gateway, Action Center, Orchestrator). The low-code
-**Agent Builder** SUT and an external-framework (LangChain) oracle wrapper are designed but not
-yet built.
+combined with UiPath-native components (LLM Gateway, Action Center, Orchestrator, Maestro). The
+low-code **Agent Builder** SUT and an external-framework (LangChain) oracle wrapper are designed
+but not yet built.
 
 ## License
 
